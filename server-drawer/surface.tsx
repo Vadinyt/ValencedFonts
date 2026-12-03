@@ -108,7 +108,7 @@ export function createServerDrawer(
 		? { boxShadow: `0px 12px 32px ${'rgba(0, 0, 0, 0.4)'}` }
 		: undefined
 
-	const LONG_PRESS_MS = 500
+	const LONG_PRESS_MS = Native.Platform.OS === 'android' ? 350 : 500
 	const MOVE_DWELL_MS = 120
 	const MERGE_DWELL_MS = 350
 	const CENTER = { alignItems: 'center', justifyContent: 'center' } as const
@@ -1689,6 +1689,7 @@ export function createServerDrawer(
 				haptics: stored.haptics ?? false,
 				carousel: stored.carousel ?? false,
 				animateAvatars: stored.animateAvatars ?? false,
+				focusBlur: stored.focusBlur ?? Native.Platform.OS !== 'android',
 			}
 		}
 
@@ -2165,6 +2166,62 @@ export function createServerDrawer(
 			)
 		}
 
+		type FocusState = {
+			item: t.DrawerItem
+			bounds: Native.LayoutRectangle
+			compactSize?: number
+			layout: t.DrawerLayout
+		}
+		function createFocusState() {
+			let current: FocusState | undefined
+			const listeners = new Set<() => void>()
+			return {
+				get: () => current,
+				set(next: FocusState | undefined) {
+					if (current === next) return
+					current = next
+					for (const listener of listeners) listener()
+				},
+				subscribe(listener: () => void) {
+					listeners.add(listener)
+					return () => { listeners.delete(listener) }
+				},
+			}
+		}
+		type FocusStore = ReturnType<typeof createFocusState>
+
+		function FocusBackground({ store, blur, children }: { store: FocusStore; blur: boolean; children: import('react').ReactNode }) {
+			const focused = useSyncExternalStore(store.subscribe, () => blur && !!store.get())
+			return (
+				<View pointerEvents="box-none" style={[Native.StyleSheet.absoluteFill, focused && { filter: [{ blur: 12 }] }]}>
+					{children}
+				</View>
+			)
+		}
+
+		function FocusLayer({ store, blur, onFocusChange, selectedGuildId, selectedPrivateChannelId }: {
+			store: FocusStore
+			blur: boolean
+			onFocusChange: (focused: boolean) => void
+			selectedGuildId?: string
+			selectedPrivateChannelId?: string
+		}) {
+			const focus = useSyncExternalStore(store.subscribe, store.get)
+			const fullBlur = blur && !!focus
+			useEffect(() => { onFocusChange(fullBlur) }, [fullBlur, onFocusChange])
+			useEffect(() => () => onFocusChange(false), [onFocusChange])
+			if (!focus) return null
+			return (
+				<>
+					<View pointerEvents="none" style={[Native.StyleSheet.absoluteFill, { backgroundColor: blur ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.60)' }]} />
+					<View pointerEvents="none" style={{ position: 'absolute', left: focus.bounds.x, top: focus.bounds.y, width: focus.bounds.width, height: focus.bounds.height }}>
+						<Item item={focus.item} layout={focus.layout} compactSize={focus.compactSize}
+							selectedId={focus.item.kind ? selectedGuildId : selectedPrivateChannelId} animate={false} />
+					</View>
+				</>
+			)
+		}
+
 		function DrawerSurface({
 			bottomInset,
 			onWidthChange,
@@ -2178,16 +2235,8 @@ export function createServerDrawer(
 				},
 				[],
 			)
-			const [focus, setFocus] = useState<{
-				item: t.DrawerItem
-				bounds: Native.LayoutRectangle
-				compactSize?: number
-				layout: t.DrawerLayout
-			}>()
-			useEffect(() => {
-				onFocusChange(!!focus)
-				return () => onFocusChange(false)
-			}, [focus, onFocusChange])
+			const [focusStore] = useState(createFocusState)
+			const setFocus = focusStore.set
 			useEffect(
 				() =>
 					contextMenu!.ContextMenuStore.subscribe(() => {
@@ -2759,13 +2808,7 @@ export function createServerDrawer(
 					pointerEvents="box-none"
 					style={styles.drawerBackdrop}
 				>
-					<View
-						pointerEvents="box-none"
-						style={[
-							Native.StyleSheet.absoluteFill,
-							focus && { filter: [{ blur: 12 }] },
-						]}
-					>
+					<FocusBackground store={focusStore} blur={data.focusBlur}>
 						{overlayFolder && (
 							<FolderOverlay
 								key={overlayFolder.id}
@@ -3054,40 +3097,9 @@ export function createServerDrawer(
 								</AnimatedView>
 							</GestureDetector>
 						</View>
-					</View>
-					{focus && (
-						<View
-							pointerEvents="none"
-							style={[
-								Native.StyleSheet.absoluteFill,
-								{ backgroundColor: 'rgba(0,0,0,0.3)' },
-							]}
-						/>
-					)}
-					{focus && (
-						<View
-							pointerEvents="none"
-							style={{
-								position: 'absolute',
-								left: focus.bounds.x,
-								top: focus.bounds.y,
-								width: focus.bounds.width,
-								height: focus.bounds.height,
-							}}
-						>
-							<Item
-								item={focus.item}
-								layout={focus.layout}
-								compactSize={focus.compactSize}
-								selectedId={
-									focus.item.kind
-										? data.selectedGuildId
-										: data.selectedPrivateChannelId
-								}
-								animate={false}
-							/>
-						</View>
-					)}
+					</FocusBackground>
+					<FocusLayer store={focusStore} blur={data.focusBlur} onFocusChange={onFocusChange}
+						selectedGuildId={data.selectedGuildId} selectedPrivateChannelId={data.selectedPrivateChannelId} />
 					{active ? (
 						<AnimatedView
 							accessibilityLabel={`Dragging ${active.source.name ?? 'Folder'}`}

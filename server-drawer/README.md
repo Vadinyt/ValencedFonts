@@ -20,3 +20,6 @@ One-pass reconciliation preserves unchanged guild/folder/DM objects, icon URLs a
 
 ## v1.0.13 — fast scroll
 Use lightweight FlashList measurement cells matching the real row text and geometry; skip images, native menus and gesture recognizers during measurement. Render ahead by 400 dp (higher memory use possible). Reuse native menu data across recycled cells with store-version invalidation and independent anchors. Coalesce collection store changes during scrolling and refresh after 150 ms of idle or drawer close; badges, names and order may briefly lag while flinging. Keep selection updates immediate. All features retained; actual frame timing remains unmeasured.
+
+## v1.0.14 — context-menu performance
+Android long-press activation is 350 ms plus 100 ms stationary dwell (previously 500 + 250 ms). Focus overlay updates are isolated from the drawer surface; the native context menu and its actions remain unchanged. Live blur is optional and defaults off on Android (dim backdrop instead); iOS retains the previous default. Full blur can be restored in Appearance settings. Stationary holds skip unnecessary drag scale reset. Real device frame timing and the native Discord menu animation duration remain unverified.

@@ -59,6 +59,7 @@ export interface ServerDrawerPreferences {
 	readonly haptics: boolean
 	readonly carousel: boolean
 	readonly animateAvatars: boolean
+	readonly focusBlur?: boolean
 }
 
 export interface DirectMessage extends BadgeState {

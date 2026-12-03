@@ -1,6 +1,6 @@
 import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
-import { ScrollView } from 'react-native'
+import { Platform, ScrollView } from 'react-native'
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
 import type { ComponentProps } from 'react'
 import type { ServerDrawerPreferences } from './types'
@@ -15,6 +15,7 @@ export const DefaultSettings: ServerDrawerPreferences = {
 	haptics: false,
 	carousel: false,
 	animateAvatars: false,
+	focusBlur: Platform.OS !== 'android',
 }
 
 export default function Settings({
@@ -28,12 +29,19 @@ export default function Settings({
 		haptics = false,
 		carousel = false,
 		animateAvatars = false,
+		focusBlur = Platform.OS !== 'android',
 		preferFriendNicknames = true,
 	} = jsonStorage.use() ?? DefaultSettings
 	return (
 		<ScrollView style={{ flex: 1 }}>
 			<Page>
 				<Design.TableRowGroup title="Appearance">
+					<Design.TableSwitchRow
+						label="Blur context menu background"
+						subLabel="Use the original live blur when holding a server. Turn off for faster context menus on Android."
+						value={focusBlur}
+						onValueChange={value => jsonStorage.set({ focusBlur: value })}
+					/>
 					<Design.TableSwitchRow
 						label="Animate drawer avatars"
 						subLabel="Play animated server icons and DM avatars when the drawer is idle. Turn off for smoother performance."

@@ -1,7 +1,7 @@
 import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Animated } from 'react-native'
+import { Animated, Platform } from 'react-native'
 import type { View } from 'react-native'
 import type * as t from './types'
 
@@ -189,7 +189,7 @@ export function createDragMotion(
 						if (held.current === point && !moving.current)
 							callbacks.current.onHold({ x, y, width, height })
 					})
-				}, 250)
+				}, Platform.OS === 'android' ? 100 : 250)
 			} else if (event.oldState === State.ACTIVE) {
 				clearFrame()
 				clearTimeout(focusTimer.current)
@@ -201,9 +201,11 @@ export function createDragMotion(
 				else if (moving.current || event.state !== State.END)
 					callbacks.current.onCancel()
 				held.current = undefined
+				if (moving.current) {
+					scale.stopAnimation()
+					scale.setValue(1)
+				}
 				moving.current = false
-				scale.stopAnimation()
-				scale.setValue(1)
 			}
 		}
 
