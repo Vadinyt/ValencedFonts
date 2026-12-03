@@ -47,10 +47,10 @@
     },
     "dev.vadinyt.server-drawer": {
       "name": "Server Drawer 120Hz",
-      "description": "Server Drawer with lighter FlashList measurement, recycled menu cache and scroll-aware list updates.",
+      "description": "Server Drawer with fast Android long-press menus, isolated focus overlay, optional live blur and optimized scrolling.",
       "author": "kmmiio99o, Rosie, Benjii; performance fork by Vadinyt",
       "channels": {
-        "latest": "1.0.13"
+        "latest": "1.0.14"
       },
       "versions": {
         "1.0.11": {
@@ -83,6 +83,19 @@
           "url": "https://raw.githubusercontent.com/Vadinyt/ValencedFonts/main/pool/dev.vadinyt.server-drawer@1.0.13.zip",
           "sha256": "766d92b0192fe9097ef7d4f7c241b9cff195ecee91c6b2f424e6caedb3e8ee38",
           "size": 22099,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.14": {
+          "url": "https://raw.githubusercontent.com/Vadinyt/ValencedFonts/main/pool/dev.vadinyt.server-drawer@1.0.14.zip",
+          "sha256": "0c5aa879a9f6da6de2f292c139f0bf57bd8ea46b00274dd700f1454715c86df6",
+          "size": 22408,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
