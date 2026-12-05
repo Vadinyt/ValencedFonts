@@ -1,0 +1,43 @@
+name: Update Repo Post
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.json
+      - tools/generate-post.py
+      - .github/workflows/repo-post.yml
+  workflow_run:
+    workflows: ["Build Server Drawer", "Publish Server Drawer v1.0.11"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-post
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Generate and publish post.json
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 tools/generate-post.py
+            git add -- post.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Update Repo Post from Valenced index"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

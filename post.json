@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "header": [
+    "**Vadinyt Fonts & Plugins**",
+    "Add this repository in Settings > Valenced > Plugins > Repositories:",
+    "`https://raw.githubusercontent.com/Vadinyt/ValencedFonts/main/index.json`",
+    "",
+    "https://github.com/Vadinyt/ValencedFonts",
+    "",
+    "**Available add-ons**"
+  ],
+  "footer": [],
+  "plugins": [
+    {
+      "id": "dev.vadinyt.plus-font",
+      "name": "Plus Font",
+      "version": "1.0.1",
+      "short": "Local Plus TrueType font pack for Valenced",
+      "suffix": ""
+    },
+    {
+      "id": "dev.vadinyt.server-drawer",
+      "name": "Server Drawer 120Hz",
+      "version": "1.0.14",
+      "short": "Server Drawer with fast Android long-press menus, isolated focus overlay, optional live blur and…",
+      "suffix": ""
+    }
+  ]
+}
